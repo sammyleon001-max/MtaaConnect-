@@ -1,147 +1,45 @@
-import React, { useState } from 'react';
-import {
-  SafeAreaView,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import React, { useMemo, useState } from 'react';
+import { Alert, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
-const COLORS = {
-  green: '#0B6E4F',
-  gold: '#F2C14E',
-  ink: '#173042',
-  muted: '#60707D',
-  background: '#F7FBF8',
-  white: '#FFFFFF',
-  border: '#D7E5DC',
-};
+const C = { green: '#0B6E4F', gold: '#F2C14E', ink: '#173042', muted: '#60707D', bg: '#F7FBF8', white: '#FFF', border: '#D7E5DC', red: '#B42318' };
+const starterOffers = [
+  { id: '1', title: 'Experienced Mason Needed', description: 'Reliable mason wanted for a residential project.', location: 'Nairobi', category: 'Construction', type: 'Job', owner: 'Amina Works' },
+  { id: '2', title: 'Mobile App Design Services', description: 'Affordable UI/UX design for small businesses.', location: 'Mombasa', category: 'Technology', type: 'Service', owner: 'Brian K.' },
+];
 
 export default function App() {
+  const [screen, setScreen] = useState('intro');
   const [role, setRole] = useState(null);
-  const [registered, setRegistered] = useState(false);
-  const [form, setForm] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    password: '',
-    skill: '',
-    location: '',
-    business: '',
-    opportunity: '',
-  });
-
-  const updateForm = (field, value) => {
-    setForm((current) => ({ ...current, [field]: value }));
-  };
-
-  const submitRegistration = () => {
-    if (!form.name || !form.email || !form.phone || !form.password) return;
-    setRegistered(true);
-  };
-
-  if (role) {
-    return (
-      <SafeAreaView style={styles.safeArea}>
-        <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
-          <TouchableOpacity onPress={() => setRole(null)} accessibilityRole="button">
-            <Text style={styles.back}>‹ Back</Text>
-          </TouchableOpacity>
-          <View style={styles.logoSmall}><Text style={styles.logoTextSmall}>M</Text></View>
-          <Text style={styles.title}>{registered ? 'Welcome to MtaaConnect!' : 'Create your account'}</Text>
-          <Text style={styles.subtitle}>
-            {registered ? 'Your registration details have been saved for the next step.' : `Register as a ${role === 'employee' ? 'job seeker' : 'hiring employer'}.`}
-          </Text>
-
-          {!registered && (
-            <View style={styles.card}>
-              <Text style={styles.sectionTitle}>Basic information</Text>
-              <Field label="Full name" value={form.name} onChangeText={(value) => updateForm('name', value)} placeholder="e.g. Sammy Leon" />
-              <Field label="Email address" value={form.email} onChangeText={(value) => updateForm('email', value)} placeholder="you@example.com" keyboardType="email-address" />
-              <Field label="Phone number" value={form.phone} onChangeText={(value) => updateForm('phone', value)} placeholder="07XX XXX XXX" keyboardType="phone-pad" />
-              <Field label="Password" value={form.password} onChangeText={(value) => updateForm('password', value)} placeholder="At least 8 characters" secureTextEntry />
-
-              <Text style={styles.sectionTitle}>Profile information</Text>
-              {role === 'employee' ? (
-                <>
-                  <Field label="Main skill or profession" value={form.skill} onChangeText={(value) => updateForm('skill', value)} placeholder="e.g. Mason, driver, designer" />
-                  <Field label="Location or county" value={form.location} onChangeText={(value) => updateForm('location', value)} placeholder="e.g. Nairobi" />
-                </>
-              ) : (
-                <>
-                  <Field label="Business or organisation name" value={form.business} onChangeText={(value) => updateForm('business', value)} placeholder="Your business name" />
-                  <Field label="Opportunity you usually offer" value={form.opportunity} onChangeText={(value) => updateForm('opportunity', value)} placeholder="e.g. Construction work" />
-                </>
-              )}
-              <TouchableOpacity style={styles.primaryButton} onPress={submitRegistration} accessibilityRole="button">
-                <Text style={styles.primaryButtonText}>Create account</Text>
-              </TouchableOpacity>
-              <Text style={styles.helper}>By continuing, you agree to use MtaaConnect responsibly.</Text>
-            </View>
-          )}
-          {registered && <TouchableOpacity style={styles.primaryButton} onPress={() => setRegistered(false)}><Text style={styles.primaryButtonText}>Review registration</Text></TouchableOpacity>}
-          <Text style={styles.footer}>Made for Kenya 🇰🇪</Text>
-        </ScrollView>
-      </SafeAreaView>
-    );
-  }
-
-  return (
-    <SafeAreaView style={styles.safeArea}>
-      <View style={styles.container}>
-        <View style={styles.hero}>
-          <View style={styles.logoCircle}><Text style={styles.logoText}>M</Text></View>
-          <Text style={styles.title}>MtaaConnect</Text>
-          <Text style={styles.subtitle}>Connecting talent and opportunity across Kenya.</Text>
-        </View>
-        <View style={styles.card}>
-          <Text style={styles.heading}>Welcome</Text>
-          <Text style={styles.description}>Find trusted work, share your skills, and build meaningful local connections.</Text>
-          <Text style={styles.prompt}>How will you use MtaaConnect?</Text>
-          <TouchableOpacity style={styles.roleButton} onPress={() => setRole('employee')} accessibilityRole="button">
-            <Text style={styles.roleTitle}>I’m looking for work</Text><Text style={styles.roleDescription}>Create a profile and discover opportunities.</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.roleButton} onPress={() => setRole('employer')} accessibilityRole="button">
-            <Text style={styles.roleTitle}>I’m hiring</Text><Text style={styles.roleDescription}>Post an opportunity and find great talent.</Text>
-          </TouchableOpacity>
-        </View>
-        <Text style={styles.footer}>Made for Kenya 🇰🇪</Text>
-      </View>
-    </SafeAreaView>
-  );
+  const [user, setUser] = useState(null);
+  const [offers, setOffers] = useState(starterOffers);
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState('All');
+  const [messages, setMessages] = useState([{ id: 1, mine: false, text: 'Hello! Welcome to MtaaConnect.' }]);
+  const [draft, setDraft] = useState('');
+  const filtered = useMemo(() => offers.filter((o) => `${o.title} ${o.description} ${o.location} ${o.category}`.toLowerCase().includes(query.toLowerCase()) && (category === 'All' || o.category === category)), [offers, query, category]);
+  if (screen === 'intro') return <Intro choose={(r) => { setRole(r); setScreen('register'); }} />;
+  if (screen === 'register') return <Register role={role} back={() => setScreen('intro')} done={(profile) => { setUser(profile); setScreen('home'); }} />;
+  return <SafeAreaView style={styles.safe}>
+    <View style={styles.header}><View><Text style={styles.brand}>MtaaConnect</Text><Text style={styles.headerSub}>Kenya's opportunity network</Text></View><Text style={styles.flag}>🇰🇪</Text></View>
+    {screen === 'home' && <Home user={user} offers={filtered} query={query} setQuery={setQuery} category={category} setCategory={setCategory} go={setScreen} />}
+    {screen === 'post' && <Post user={user} back={() => setScreen('home')} save={(o) => { setOffers([{ ...o, id: String(Date.now()), owner: user.name }, ...offers]); setScreen('home'); }} />}
+    {screen === 'profile' && <Profile user={user} back={() => setScreen('home')} save={(p) => { setUser(p); setScreen('home'); }} logout={() => { setUser(null); setRole(null); setScreen('intro'); }} />}
+    {screen === 'chat' && <Chat messages={messages} draft={draft} setDraft={setDraft} back={() => setScreen('home')} send={() => { if (draft.trim()) { setMessages([...messages, { id: Date.now(), mine: true, text: draft.trim() }]); setDraft(''); } }} />}
+    {screen !== 'chat' && screen !== 'profile' && <View style={styles.nav}><Nav label="Home" active={screen === 'home'} onPress={() => setScreen('home')} /><Nav label="Post" onPress={() => setScreen('post')} /><Nav label="Chat" onPress={() => setScreen('chat')} /><Nav label="Profile" onPress={() => setScreen('profile')} /></View>}
+  </SafeAreaView>;
 }
 
-function Field({ label, ...props }) {
-  return <View style={styles.field}><Text style={styles.label}>{label}</Text><TextInput {...props} style={styles.input} placeholderTextColor="#94A3A8" autoCapitalize="none" /></View>;
-}
+function Intro({ choose }) { return <SafeAreaView style={styles.safe}><View style={styles.intro}><View style={styles.logo}><Text style={styles.logoText}>M</Text></View><Text style={styles.introTitle}>MtaaConnect</Text><Text style={styles.subtitle}>Connecting talent and opportunity across Kenya.</Text><View style={styles.card}><Text style={styles.heading}>Find your next opportunity</Text><Text style={styles.body}>Discover trusted work, share your skills, and build meaningful local connections.</Text><Text style={styles.prompt}>I am using MtaaConnect as a:</Text><Role title="Job seeker" text="Find work and showcase my skills" onPress={() => choose('employee')} /><Role title="Employer" text="Find talent and post opportunities" onPress={() => choose('employer')} /></View><Text style={styles.footer}>Made for Kenya 🇰🇪</Text></View></SafeAreaView>; }
+function Role({ title, text, onPress }) { return <TouchableOpacity style={styles.roleButton} onPress={onPress}><Text style={styles.roleTitle}>{title}</Text><Text style={styles.roleDescription}>{text}</Text></TouchableOpacity>; }
+function Register({ role, back, done }) { const [form, setForm] = useState({ name: '', email: '', phone: '', password: '', skill: '', location: '', business: '', bio: '' }); const [error, setError] = useState(''); const set = (k, v) => setForm({ ...form, [k]: v }); const submit = () => { if (!form.name.trim() || !form.email.trim() || !form.phone.trim() || form.password.length < 8) return setError('Enter your name, email, phone, and a password of at least 8 characters.'); done({ ...form, role }); }; return <SafeAreaView style={styles.safe}><ScrollView contentContainerStyle={styles.scroll}><TouchableOpacity onPress={back}><Text style={styles.back}>‹ Back</Text></TouchableOpacity><Text style={styles.pageTitle}>Create your account</Text><Text style={styles.subtitle}>Register as a {role === 'employee' ? 'job seeker' : 'hiring employer'}.</Text><View style={styles.card}><Text style={styles.section}>Account details</Text><Field label="Full name" value={form.name} set={(v) => set('name', v)} placeholder="e.g. Sammy Leon" /><Field label="Email address" value={form.email} set={(v) => set('email', v)} placeholder="you@example.com" keyboardType="email-address" /><Field label="Phone number" value={form.phone} set={(v) => set('phone', v)} placeholder="07XX XXX XXX" keyboardType="phone-pad" /><Field label="Password" value={form.password} set={(v) => set('password', v)} placeholder="At least 8 characters" secureTextEntry /><Text style={styles.section}>Profile details</Text>{role === 'employee' ? <><Field label="Main skill or profession" value={form.skill} set={(v) => set('skill', v)} placeholder="e.g. Mason, driver, designer" /></> : <Field label="Business name" value={form.business} set={(v) => set('business', v)} placeholder="Your business name" />}<Field label="Location or county" value={form.location} set={(v) => set('location', v)} placeholder="e.g. Nairobi" /><Field label="Short bio" value={form.bio} set={(v) => set('bio', v)} placeholder="Tell people about yourself" multiline />{error ? <Text style={styles.error}>{error}</Text> : null}<Primary text="Create account" onPress={submit} /></View></ScrollView></SafeAreaView>; }
+function Home({ user, offers, query, setQuery, category, setCategory, go }) { const cats = ['All', 'Construction', 'Technology', 'Transport', 'Hospitality']; return <ScrollView contentContainerStyle={styles.scroll}><View style={styles.welcome}><View><Text style={styles.greeting}>Hello, {user.name.split(' ')[0]} 👋</Text><Text style={styles.muted}>{user.role === 'employer' ? 'Find the right people for your work.' : 'Find work matching your skills.'}</Text></View><TouchableOpacity onPress={() => go('profile')} style={styles.avatar}><Text style={styles.avatarText}>{user.name[0].toUpperCase()}</Text></TouchableOpacity></View><View style={styles.search}><Text style={styles.searchIcon}>⌕</Text><TextInput value={query} onChangeText={setQuery} placeholder="Search jobs, skills, or counties" placeholderTextColor="#8A9A9E" style={styles.searchInput} /></View><ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chips}>{cats.map((x) => <TouchableOpacity key={x} onPress={() => setCategory(x)} style={[styles.chip, category === x && styles.chipActive]}><Text style={[styles.chipText, category === x && styles.chipTextActive]}>{x}</Text></TouchableOpacity>)}</ScrollView><View style={styles.sectionRow}><Text style={styles.pageTitleSmall}>Latest opportunities</Text><TouchableOpacity onPress={() => go('post')}><Text style={styles.link}>+ Post</Text></TouchableOpacity></View>{offers.map((o) => <Offer key={o.id} item={o} chat={() => go('chat')} />)}{!offers.length && <Text style={styles.muted}>No opportunities match your search.</Text>}<View style={styles.tip}><Text style={styles.tipTitle}>Safety first</Text><Text style={styles.body}>Meet in public places, verify opportunities, and never share your password.</Text></View></ScrollView>; }
+function Offer({ item, chat }) { return <View style={styles.offer}><View style={styles.offerTop}><Text style={styles.badgeText}>{item.type.toUpperCase()}</Text><Text style={styles.offerLocation}>📍 {item.location}</Text></View><Text style={styles.offerTitle}>{item.title}</Text><Text style={styles.body}>{item.description}</Text><View style={styles.offerBottom}><Text style={styles.owner}>{item.owner} · {item.category}</Text><TouchableOpacity style={styles.smallButton} onPress={chat}><Text style={styles.smallButtonText}>Message</Text></TouchableOpacity></View></View>; }
+function Post({ user, back, save }) { const [f, setF] = useState({ title: '', description: '', location: user.location || '', category: 'General', type: 'Job' }); const set = (k, v) => setF({ ...f, [k]: v }); const submit = () => { if (!f.title.trim() || !f.description.trim() || !f.location.trim()) return Alert.alert('Missing information', 'Please add a title, description, and location.'); save(f); }; return <ScrollView contentContainerStyle={styles.scroll}><TouchableOpacity onPress={back}><Text style={styles.back}>‹ Back to opportunities</Text></TouchableOpacity><Text style={styles.pageTitle}>Post an opportunity</Text><Text style={styles.subtitle}>Share a job or service with people near you.</Text><View style={styles.card}><View style={styles.inline}><TouchableOpacity style={[styles.typeButton, f.type === 'Job' && styles.typeActive]} onPress={() => set('type', 'Job')}><Text style={styles.typeText}>Job opening</Text></TouchableOpacity><TouchableOpacity style={[styles.typeButton, f.type === 'Service' && styles.typeActive]} onPress={() => set('type', 'Service')}><Text style={styles.typeText}>My service</Text></TouchableOpacity></View><Field label="Title" value={f.title} set={(v) => set('title', v)} placeholder="What are you offering?" /><Field label="Description" value={f.description} set={(v) => set('description', v)} placeholder="Describe the opportunity" multiline /><Field label="Location or county" value={f.location} set={(v) => set('location', v)} placeholder="e.g. Nairobi" /><Field label="Category" value={f.category} set={(v) => set('category', v)} placeholder="e.g. Construction" /><Primary text="Publish opportunity" onPress={submit} /></View></ScrollView>; }
+function Profile({ user, back, save, logout }) { const [f, setF] = useState(user); const set = (k, v) => setF({ ...f, [k]: v }); return <ScrollView contentContainerStyle={styles.scroll}><TouchableOpacity onPress={back}><Text style={styles.back}>‹ Back</Text></TouchableOpacity><Text style={styles.pageTitle}>My profile</Text><View style={styles.profileHero}><View style={styles.bigAvatar}><Text style={styles.bigAvatarText}>{f.name[0].toUpperCase()}</Text></View><Text style={styles.profileName}>{f.name}</Text><Text style={styles.muted}>{f.role === 'employee' ? 'Job seeker' : 'Employer'} · Kenya</Text></View><View style={styles.card}><Field label="Full name" value={f.name} set={(v) => set('name', v)} /><Field label="Phone number" value={f.phone} set={(v) => set('phone', v)} keyboardType="phone-pad" /><Field label="Location" value={f.location} set={(v) => set('location', v)} /><Field label="About me" value={f.bio} set={(v) => set('bio', v)} multiline /><Primary text="Save profile" onPress={() => save(f)} /><TouchableOpacity style={styles.logout} onPress={logout}><Text style={styles.logoutText}>Log out</Text></TouchableOpacity></View></ScrollView>; }
+function Chat({ messages, draft, setDraft, back, send }) { return <View style={styles.chat}><TouchableOpacity onPress={back}><Text style={styles.back}>‹ Back</Text></TouchableOpacity><Text style={styles.pageTitle}>Messages</Text><Text style={styles.muted}>Your conversations</Text><ScrollView style={styles.messageList}>{messages.map((m) => <View key={m.id} style={[styles.message, m.mine ? styles.mine : styles.theirs]}><Text style={m.mine ? styles.mineText : styles.theirText}>{m.text}</Text></View>)}</ScrollView><View style={styles.composer}><TextInput value={draft} onChangeText={setDraft} placeholder="Write a message" style={styles.composerInput} /><TouchableOpacity style={styles.send} onPress={send}><Text style={styles.sendText}>Send</Text></TouchableOpacity></View></View>; }
+function Field({ label, value, set, ...props }) { return <View style={styles.field}><Text style={styles.label}>{label}</Text><TextInput value={value} onChangeText={set} {...props} style={[styles.input, props.multiline && styles.multiline]} placeholderTextColor="#94A3A8" autoCapitalize="none" /></View>; }
+function Primary({ text, onPress }) { return <TouchableOpacity style={styles.primary} onPress={onPress}><Text style={styles.primaryText}>{text}</Text></TouchableOpacity>; }
+function Nav({ label, active, onPress }) { return <TouchableOpacity onPress={onPress} style={styles.navButton}><Text style={[styles.navText, active && styles.navActive]}>{label}</Text></TouchableOpacity>; }
 
-const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: COLORS.background },
-  container: { flex: 1, padding: 24, justifyContent: 'space-between' },
-  scrollContent: { padding: 24, paddingBottom: 35 },
-  hero: { alignItems: 'center', marginTop: 42 },
-  logoCircle: { width: 76, height: 76, borderRadius: 38, backgroundColor: COLORS.green, alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
-  logoSmall: { width: 48, height: 48, borderRadius: 24, backgroundColor: COLORS.green, alignItems: 'center', justifyContent: 'center', marginTop: 10 },
-  logoText: { color: COLORS.gold, fontSize: 42, fontWeight: '800' },
-  logoTextSmall: { color: COLORS.gold, fontSize: 27, fontWeight: '800' },
-  title: { color: COLORS.ink, fontSize: 30, fontWeight: '800', marginTop: 14 },
-  subtitle: { color: COLORS.muted, fontSize: 16, lineHeight: 24, textAlign: 'center', marginTop: 10 },
-  back: { color: COLORS.green, fontSize: 17, fontWeight: '700' },
-  card: { backgroundColor: COLORS.white, borderRadius: 22, padding: 22, marginTop: 26, shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 3 },
-  heading: { color: COLORS.ink, fontSize: 25, fontWeight: '800' },
-  description: { color: COLORS.muted, fontSize: 15, lineHeight: 22, marginTop: 8 },
-  prompt: { color: COLORS.ink, fontSize: 16, fontWeight: '700', marginTop: 24, marginBottom: 12 },
-  roleButton: { borderWidth: 1, borderColor: COLORS.border, borderRadius: 14, padding: 15, marginBottom: 12 },
-  roleTitle: { color: COLORS.ink, fontSize: 16, fontWeight: '700' },
-  roleDescription: { color: COLORS.muted, fontSize: 13, marginTop: 5 },
-  sectionTitle: { color: COLORS.ink, fontSize: 18, fontWeight: '800', marginBottom: 14, marginTop: 4 },
-  field: { marginBottom: 14 },
-  label: { color: COLORS.ink, fontSize: 13, fontWeight: '700', marginBottom: 6 },
-  input: { borderWidth: 1, borderColor: COLORS.border, borderRadius: 12, paddingHorizontal: 13, paddingVertical: 12, color: COLORS.ink, fontSize: 15, backgroundColor: '#FCFEFD' },
-  primaryButton: { backgroundColor: COLORS.green, borderRadius: 13, paddingVertical: 15, alignItems: 'center', marginTop: 8 },
-  primaryButtonText: { color: COLORS.white, fontSize: 16, fontWeight: '800' },
-  helper: { color: COLORS.muted, textAlign: 'center', fontSize: 12, lineHeight: 18, marginTop: 12 },
-  footer: { color: COLORS.muted, textAlign: 'center', fontSize: 13, marginTop: 25 },
+const styles = StyleSheet.create({ safe: { flex: 1, backgroundColor: C.bg }, intro: { flex: 1, padding: 24, justifyContent: 'space-between', alignItems: 'center' }, logo: { width: 82, height: 82, borderRadius: 41, backgroundColor: C.green, alignItems: 'center', justifyContent: 'center', marginTop: 38 }, logoText: { color: C.gold, fontSize: 46, fontWeight: '800' }, introTitle: { color: C.ink, fontSize: 34, fontWeight: '800', marginTop: 14 }, subtitle: { color: C.muted, fontSize: 16, lineHeight: 24, textAlign: 'center', marginTop: 8 }, card: { width: '100%', backgroundColor: C.white, borderRadius: 20, padding: 20, marginTop: 20, borderWidth: 1, borderColor: '#E4EFE8' }, heading: { color: C.ink, fontSize: 24, fontWeight: '800' }, body: { color: C.muted, fontSize: 14, lineHeight: 21, marginTop: 7 }, prompt: { color: C.ink, fontSize: 15, fontWeight: '700', marginTop: 20 }, roleButton: { borderWidth: 1, borderColor: C.border, borderRadius: 13, padding: 15, marginTop: 10 }, roleTitle: { color: C.ink, fontSize: 16, fontWeight: '700' }, roleDescription: { color: C.muted, fontSize: 13, marginTop: 4 }, footer: { color: C.muted, fontSize: 13, marginBottom: 12 }, scroll: { padding: 20, paddingBottom: 100 }, back: { color: C.green, fontSize: 16, fontWeight: '700', marginBottom: 12 }, pageTitle: { color: C.ink, fontSize: 29, fontWeight: '800', marginTop: 10 }, pageTitleSmall: { color: C.ink, fontSize: 20, fontWeight: '800' }, header: { padding: 17, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: C.white, borderBottomWidth: 1, borderBottomColor: C.border }, brand: { color: C.green, fontSize: 21, fontWeight: '800' }, headerSub: { color: C.muted, fontSize: 11 }, flag: { fontSize: 25 }, welcome: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }, greeting: { color: C.ink, fontSize: 21, fontWeight: '800' }, muted: { color: C.muted, fontSize: 14, marginTop: 4 }, avatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.gold, alignItems: 'center', justifyContent: 'center' }, avatarText: { color: C.ink, fontSize: 19, fontWeight: '800' }, search: { flexDirection: 'row', alignItems: 'center', backgroundColor: C.white, borderWidth: 1, borderColor: C.border, borderRadius: 12 }, searchIcon: { fontSize: 24, color: C.muted, paddingLeft: 12 }, searchInput: { flex: 1, padding: 12, color: C.ink }, chips: { marginVertical: 15 }, chip: { borderWidth: 1, borderColor: C.border, borderRadius: 18, paddingVertical: 8, paddingHorizontal: 13, marginRight: 8 }, chipActive: { backgroundColor: C.green, borderColor: C.green }, chipText: { color: C.muted }, chipTextActive: { color: C.white, fontWeight: '700' }, sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }, link: { color: C.green, fontWeight: '800' }, offer: { backgroundColor: C.white, borderRadius: 16, padding: 16, marginBottom: 13, borderWidth: 1, borderColor: '#E4EFE8' }, offerTop: { flexDirection: 'row', justifyContent: 'space-between' }, badgeText: { color: C.green, fontSize: 11, fontWeight: '800' }, offerLocation: { color: C.muted, fontSize: 12 }, offerTitle: { color: C.ink, fontSize: 18, fontWeight: '800', marginTop: 10 }, offerBottom: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 14 }, owner: { color: C.muted, fontSize: 12, flex: 1 }, smallButton: { backgroundColor: C.green, borderRadius: 8, padding: 9 }, smallButtonText: { color: C.white, fontSize: 12, fontWeight: '700' }, tip: { backgroundColor: '#FFF8E6', borderRadius: 13, padding: 14, marginTop: 3 }, tipTitle: { color: '#8A6500', fontWeight: '800' }, section: { color: C.ink, fontSize: 18, fontWeight: '800', marginBottom: 14 }, field: { marginBottom: 13 }, label: { color: C.ink, fontSize: 13, fontWeight: '700', marginBottom: 6 }, input: { borderWidth: 1, borderColor: C.border, borderRadius: 11, padding: 12, color: C.ink, backgroundColor: '#FCFEFD' }, multiline: { minHeight: 78, textAlignVertical: 'top' }, error: { color: C.red, marginBottom: 8 }, primary: { backgroundColor: C.green, borderRadius: 12, padding: 15, alignItems: 'center', marginTop: 5 }, primaryText: { color: C.white, fontWeight: '800', fontSize: 16 }, inline: { flexDirection: 'row', marginBottom: 16 }, typeButton: { flex: 1, borderWidth: 1, borderColor: C.border, borderRadius: 10, padding: 12, alignItems: 'center', marginRight: 7 }, typeActive: { backgroundColor: C.green, borderColor: C.green }, typeText: { color: C.ink, fontWeight: '700' }, profileHero: { alignItems: 'center', marginTop: 16 }, bigAvatar: { width: 76, height: 76, borderRadius: 38, backgroundColor: C.gold, alignItems: 'center', justifyContent: 'center' }, bigAvatarText: { color: C.ink, fontSize: 33, fontWeight: '800' }, profileName: { color: C.ink, fontSize: 23, fontWeight: '800', marginTop: 9 }, logout: { alignItems: 'center', padding: 15 }, logoutText: { color: C.red, fontWeight: '800' }, nav: { position: 'absolute', bottom: 0, left: 0, right: 0, height: 68, backgroundColor: C.white, borderTopWidth: 1, borderTopColor: C.border, flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center' }, navButton: { padding: 12 }, navText: { color: C.muted, fontWeight: '700', fontSize: 12 }, navActive: { color: C.green }, chat: { flex: 1, padding: 20 }, messageList: { flex: 1, marginTop: 15 }, message: { maxWidth: '80%', padding: 12, borderRadius: 15, marginBottom: 10 }, mine: { alignSelf: 'flex-end', backgroundColor: C.green }, theirs: { alignSelf: 'flex-start', backgroundColor: C.white, borderWidth: 1, borderColor: C.border }, mineText: { color: C.white }, theirText: { color: C.ink }, composer: { flexDirection: 'row', alignItems: 'center', paddingTop: 10 }, composerInput: { flex: 1, backgroundColor: C.white, borderWidth: 1, borderColor: C.border, borderRadius: 11, padding: 12 }, send: { backgroundColor: C.green, borderRadius: 11, padding: 13, marginLeft: 8 }, sendText: { color: C.white, fontWeight: '800' },
 });
