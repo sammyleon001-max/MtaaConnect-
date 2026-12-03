@@ -3,7 +3,7 @@
 
 // 1. YOUR SUPABASE KEYS - fill these two lines ONLY
 const SUPABASE_URL = "https://yyocdacjhmcbvztuyuzf.supabase.co";
-const SUPABASE_ANON_KEY = "PASTE_YOUR_ANON_KEY_HERE"; // see README
+const SUPABASE_ANON_KEY = "sb_publishable_OYWm_QFQ-mnzPnw12y4BEA_jCS_yN_W"; // see README
 
 // 2. Connect to Supabase
 let sb = null;
