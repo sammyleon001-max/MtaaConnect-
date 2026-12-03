@@ -1,24 +1,33 @@
 # MtaaConnect
 
-Kenya-focused Expo + React Native app connecting employees and employers.
+Kenya-focused app connecting employees and employers. Free for job seekers, always.
 
-## Included
+## What's in this repo
 
-- Intro and role selection
-- Employee and employer registration
-- Profile editing
-- Job and service offer posting
-- Search and category filtering
-- Chat interface
-- Kenya-focused responsive design
-- Supabase database schema and secure row-level-security policies
+- `web/` — the web app (runs in any phone browser):
+  - `index.html` — introduction + sign up / login screens
+  - `app.js` — connects the app to Supabase (auth + profiles)
+  - `styles.css` — mobile-friendly design
+- `supabase/schema.sql` — database tables + row-level security rules
+- `App.js` — older Expo/React Native version (kept for reference)
 
-## Supabase setup
+## Setup (do these in order)
 
-1. Create a Supabase project.
-2. Run `supabase/schema.sql` in the Supabase SQL Editor.
-3. Add `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` to the Expo environment.
-4. Install dependencies with `npm install`, then run `npx expo start`.
-5. Never commit a Supabase service-role key. Use only the public anon key in the mobile app.
+1. **Supabase project** — DONE (project "MtaaConnect-", status Healthy).
+2. **Run the database script:** open `supabase/schema.sql` here on GitHub, copy all of it, paste into Supabase SQL Editor, and Run. This creates the tables AND the security rules (RLS) in one go.
+3. **Get your anon key:** in Supabase go to Settings (gear icon) > API. Copy the **anon public** key (NOT the service-role key).
+4. **Paste the key into `web/app.js`** on the line that says `PASTE_YOUR_ANON_KEY_HERE`.
+5. **Open the app:** open `web/index.html` in a browser. Later we can host it free on GitHub Pages or Netlify so it has a real link to share.
 
-The current UI remains previewable without environment variables; connect the data actions to `lib/supabase.js` when the Supabase project credentials are available.
+## Security notes
+
+- Passwords are handled by Supabase Auth — never stored by us.
+- Row Level Security in `schema.sql` keeps each user's data private.
+- Only the **anon public** key belongs in `app.js`. NEVER commit the service-role key.
+
+## Next screens (planned)
+
+- Profile screen
+- Post & browse jobs
+- Applications
+- Chat
