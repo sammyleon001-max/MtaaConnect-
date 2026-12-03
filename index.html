@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MtaaConnect — Jobs in Your Mtaa</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- INTRO SCREEN (Step 9) -->
+  <section id="intro-screen" class="screen">
+    <div class="card center">
+      <h1>🏘️ MtaaConnect</h1>
+      <p class="tagline">Connecting employees and employers across Kenya.</p>
+      <p class="muted">Find work in your mtaa. Find workers for your job. Free for job seekers, always.</p>
+      <button id="btn-get-started" class="btn primary">Get Started</button>
+    </div>
+  </section>
+
+  <!-- AUTH SCREEN (Step 4: Sign up / Login) -->
+  <section id="auth-screen" class="screen hidden">
+    <div class="card">
+      <h2>Welcome 👋</h2>
+      <div class="tabs">
+        <button id="tab-login" class="tab active">Login</button>
+        <button id="tab-signup" class="tab">Sign Up</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form id="login-form" class="stack">
+        <label>Email
+          <input type="email" id="login-email" required placeholder="you@example.com" />
+        </label>
+        <label>Password
+          <input type="password" id="login-password" required placeholder="Your password" />
+        </label>
+        <button type="submit" class="btn primary">Login</button>
+        <p id="login-message" class="message"></p>
+      </form>
+
+      <!-- SIGNUP FORM -->
+      <form id="signup-form" class="stack hidden">
+        <label>Full name
+          <input type="text" id="signup-name" required placeholder="e.g. Sammy Leon" />
+        </label>
+        <label>Phone number
+          <input type="tel" id="signup-phone" required placeholder="e.g. 0712 345 678" />
+        </label>
+        <label>I am a...
+          <select id="signup-role" required>
+            <option value="employee">Job seeker (employee)</option>
+            <option value="employer">Employer (I have jobs to offer)</option>
+          </select>
+        </label>
+        <label>Email
+          <input type="email" id="signup-email" required placeholder="you@example.com" />
+        </label>
+        <label>Password
+          <input type="password" id="signup-password" required minlength="6" placeholder="At least 6 characters" />
+        </label>
+        <button type="submit" class="btn primary">Create My Account</button>
+        <p id="signup-message" class="message"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- LOGGED-IN PLACEHOLDER (we build the real screens next) -->
+  <section id="home-screen" class="screen hidden">
+    <div class="card center">
+      <h2>🎉 Karibu, <span id="home-name">friend</span>!</h2>
+      <p class="muted">Your account works and is connected to the database.</p>
+      <p id="home-role" class="badge"></p>
+      <button id="btn-logout" class="btn">Logout</button>
+    </div>
+  </section>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+</body>
+</html>
